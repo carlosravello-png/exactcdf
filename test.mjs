@@ -5,10 +5,12 @@
 // `npm test`: the same check the CI runs.
 // 1. Runs the frozen harness on every implemented function; fails unless
 //    each run exits 0, prints VERDE, and prints no ROJO.
-// 2. Checks that index.js exports exactly the promised public API.
+// 2. Runs every regression test in tests/regression/ (each exits non-zero on failure).
+// 3. Checks that index.js exports exactly the promised public API.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
+import { readdirSync } from "node:fs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const FUNCTIONS = ["erf", "erfc", "pnorm", "lgamma", "gamma", "gamma1pm1", "pgamma", "pchisq", "pbeta"];
@@ -22,6 +24,14 @@ for (const f of FUNCTIONS) {
   if (r.status !== 0) { console.log(`FAIL: ${f} (exit ${r.status})`); fail = 1; }
   if (!/\bVERDE\b/.test(out)) { console.log(`FAIL: ${f} (no VERDE)`); fail = 1; }
   if (/\bROJO\b/.test(out)) { console.log(`FAIL: ${f} (ROJO)`); fail = 1; }
+}
+
+console.log("=== regression tests (tests/regression) ===");
+for (const file of readdirSync(join(root, "tests", "regression")).filter((f) => f.endsWith(".mjs")).sort()) {
+  const r = spawnSync(process.execPath, [join("tests", "regression", file)], { cwd: root, encoding: "utf8" });
+  const out = ((r.stdout ?? "") + (r.stderr ?? "")).trimEnd();
+  console.log(out);
+  if (r.status !== 0) { console.log(`FAIL: ${file} (exit ${r.status})`); fail = 1; }
 }
 
 console.log("=== public API (index.js) ===");

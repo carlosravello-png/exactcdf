@@ -60,7 +60,7 @@ for (const a of As) {
     }
   }
 }
-// pchisq: mismo barrido con nu = 2a (menor nu = 1e-323)
+// pchisq: mismo barrido con nu = 2a. #1/#4 (v2, 29/11/2026): x en (0, 2^-1021) o nu < 2^-1021 deben lanzar dominio
 for (const nu of [1e-323, 1e-320, 1e-300, 0.001, 1, 2, 3, 39.8, 40, 41, 1e3, 1e5, 1e10, 1e30, 1e60, 1e300]) {
   for (const x of Xs) {
     for (const lt of [true, false]) {
@@ -68,8 +68,10 @@ for (const nu of [1e-323, 1e-320, 1e-300, 0.001, 1, 2, 3, 39.8, 40, 41, 1e3, 1e5
       let r;
       try {
         r = pchisq(x, nu, lt);
+        if ((x !== 0 && Math.abs(x) < 2 ** -1021) || nu < 2 ** -1021) { check(`pchisq(${x}, ${nu}, ${lt}) deberia lanzar dominio`, false, `= ${r}`); continue; }
       } catch (e) {
         if (e.motivo === "indeterminado") continue;
+        if (e.motivo === "dominio" && ((x !== 0 && Math.abs(x) < 2 ** -1021) || nu < 2 ** -1021)) continue;
         check(`pchisq(${x}, ${nu}, ${lt}) lanzo ${e.name}`, false, e.message);
         continue;
       }

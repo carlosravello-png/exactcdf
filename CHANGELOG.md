@@ -4,15 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Domain of `pbeta` and `pchisq`: subnormal arguments are excluded** (#1, #4). `pbeta`: `x` ∈ {0} ∪ [2⁻¹⁰²², 1]; `a`, `b` ≥ 2⁻¹⁰²². `pchisq`: `x` ∈ {0} ∪ [2⁻¹⁰²¹, ∞) and `nu` ≥ 2⁻¹⁰²¹, which excludes the subnormals and also [2⁻¹⁰²², 2⁻¹⁰²¹), where `x/2` and `nu/2` would be subnormal. These arguments used to return `NaN` or values wrong by up to 15 %; they now throw `StatsError` (`dominio`). No computation changed. `reglas.json` gains an `admite_cero` field for domains of the form {0} ∪ [min, max], and `StatsError` messages print that form.
+- README: the "never returns `NaN`" claim is qualified (#2; #1 is fixed by the domain change above); the accuracy table now includes `gamma1pm1` and says the worst cases are measured on the reference rows; the four `StatsError` reasons are documented, including when `indeterminado` occurs and that `±Infinity` and non-boolean `lowerTail` are rejected (#11); the `gamma` row states its implemented range (#7). README now also has a table of domains per function.
+
 ### Added
 
+- `tests/regression/`, run by `npm test`; the first file covers #1 and #4.
 - `AI_USAGE.md`: a running log of every use of AI in the project (model, tool, scope, human check).
 - `CODE_OF_CONDUCT.md`.
 - README: a statement of need, and a "Known limitations" section with links to the public issues (#1–#7, #12).
-
-### Changed
-
-- README: the "never returns `NaN`" claim is qualified (#1, #2); the accuracy table now includes `gamma1pm1` and says the worst cases are measured on the reference rows; the four `StatsError` reasons are documented, including when `indeterminado` occurs and that `±Infinity` and non-boolean `lowerTail` are rejected (#11); the `gamma` row states its implemented range (#7).
 
 ## [1.0.3] - 2026-11-23
 

@@ -34,3 +34,11 @@ This file records every use of generative AI in `exactcdf`: which model and tool
 ## Rule for conversations with JOSS
 
 AI is not used to write replies to JOSS editors or reviewers, except for translation, as the JOSS policy requires.
+
+## Fixes after the audit
+
+| date and time (UTC−5) | what | model / tool | human check |
+|---|---|---|---|
+| 2026-11-29, ~21:35 – 22:08 | Investigation and specification for #1 and #4 (option B: subnormal arguments outside the domain), v1 and v2 | **Claude Opus 5.5**, via Cowork | Boundaries checked independently by **Gemini 4 Neon High** at 500 digits; its 4 notes applied in v2; **signed by the author** on 2026-11-29 |
+| 2026-11-29, ~22:10 – 22:20 | Implementation for #1 and #4: `reglas.json`, `error.js`, dossier test scripts, `tests/regression/issue-1-4.mjs`, README, CHANGELOG, report `stats/informes/issue1-4_1.md` | **Claude Opus 5.5**, via Cowork | `npm test` green; the regression test fails on v1.0.3 (13 failures) and passes on the fix; verified by **Gemini 4 Neon High** (`_auditoria/VERIF_issue1_4.md`: approved with notes, including 500-digit checks of the boundaries); the author ran the check block on his own PC |
+| 2026-11-29, ~22:30 – 22:45 | Corrections from Gemini's verification of #1/#4: README wording and rounding, CHANGELOG, this log, the regression test (full interval in the message, literal mpmath command, sweep labels) and the dossier report | **Claude Opus 5.5**, via Cowork | each note checked by Cowork before applying; the author runs the check block again before committing |

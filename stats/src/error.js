@@ -20,7 +20,8 @@ function mostrar(v) {
 function intervalo(d) {
   const lo = d.min === null ? "-Infinity" : String(d.min);
   const hi = d.max === null ? "Infinity" : String(d.max);
-  return `${d.incluye_min ? "[" : "("}${lo}, ${hi}${d.incluye_max ? "]" : ")"}`;
+  const tramo = `${d.incluye_min ? "[" : "("}${lo}, ${hi}${d.incluye_max ? "]" : ")"}`;
+  return d.admite_cero ? `{0} \u222a ${tramo}` : tramo; // #1/#4: {0} U [min, max]
 }
 
 // D4 v2 punto 2: campos y message en ingles armado desde los campos.
@@ -85,7 +86,9 @@ export function validar(funcion, nombreArg, valor, dominio = dominioDe(funcion, 
   if (typeof valor !== "number") {
     throw new StatsError({ funcion, motivo: "tipo", argumento: nombreArg, valor, dominio });
   }
-  const { min, max, incluye_min, incluye_max } = dominio;
+  const { min, max, incluye_min, incluye_max, admite_cero } = dominio;
+  // #1/#4 (especificacion v2, 29/11/2026): un dominio puede admitir el 0 (y -0) aparte del tramo [min, max]
+  if (admite_cero === true && valor === 0) return valor;
   const dentro =
     Number.isFinite(valor) &&
     (min === null || (incluye_min ? valor >= min : valor > min)) &&

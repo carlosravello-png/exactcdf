@@ -18,17 +18,22 @@ const casos = [
   [0.99, 2, 2 ** -1024],
   [0.05, 2 ** -1074, 2 ** -1060],
 ];
+// #1/#4 (especificacion v2, 29/11/2026): con x, a o b subnormales pbeta ya no calcula: lanza StatsError de dominio.
+// Las ramas del paquete 10 de pbeta (a o b <= a_low) quedan inalcanzables desde la API publica.
 for (const [x, a, b] of casos) {
   for (const lt of [true, false]) {
-    const v = pbeta(x, a, b, lt);
-    comprueba(enRango(v), `pbeta(${x}, ${a}, ${b}, ${lt}) = ${v}`);
+    let e = null;
+    try { pbeta(x, a, b, lt); } catch (err) { e = err; }
+    comprueba(e && e.name === "StatsError" && e.motivo === "dominio", `pbeta(${x}, ${a}, ${b}, ${lt}) lanza dominio`);
   }
 }
 
 const q1 = pgamma(1.1, 2 ** -1024, false);
 comprueba(q1 > 0, `pgamma(1.1, 2**-1024, false) = ${q1} > 0`);
-const q2 = pchisq(2.2, 2 ** -1023, false);
-comprueba(q2 > 0, `pchisq(2.2, 2**-1023, false) = ${q2} > 0`);
+// #1/#4: nu = 2^-1023 < 2^-1021 ya no esta en el dominio de pchisq
+let e2 = null;
+try { pchisq(2.2, 2 ** -1023, false); } catch (err) { e2 = err; }
+comprueba(e2 && e2.motivo === "dominio" && e2.argumento === "nu", `pchisq(2.2, 2**-1023, false) lanza dominio en nu`);
 const l1 = lgamma(1);
 comprueba(Object.is(l1, 0), `lgamma(1) = ${Object.is(l1, -0) ? "-0" : l1} es +0`);
 const l2 = lgamma(2);
