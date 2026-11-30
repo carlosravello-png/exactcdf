@@ -51,6 +51,8 @@ Each argument must be a finite number inside its declared domain ([`stats/harnes
 | `pbeta` | `x` | x = 0 or 2⁻¹⁰²² ≤ x ≤ 1, with 2⁻¹⁰²² ≈ 2.2251e-308 |
 | `pbeta` | `a`, `b` | ≥ 2⁻¹⁰²² |
 
+`lgamma(a)` returns `Infinity` for a ≥ 2.5599833278516387e305, where ln Γ(a) exceeds the largest double ([#5](https://github.com/carlosravello-png/exactcdf/issues/5)).
+
 `pbeta` excludes subnormal arguments. `pchisq` excludes them too, and also the first binade of normal numbers, [2⁻¹⁰²², 2⁻¹⁰²¹), because it computes `x/2` and `nu/2`, which must stay normal ([#1](https://github.com/carlosravello-png/exactcdf/issues/1), [#4](https://github.com/carlosravello-png/exactcdf/issues/4)). `pgamma` accepts subnormal arguments.
 
 `lowerTail` defaults to `true`; pass `false` for the upper tail. It must be a boolean: any other value throws a `StatsError` with `motivo: "tipo"`.
@@ -141,12 +143,11 @@ Tested on Node.js 18, 20 and 22. As shipped, the package reads its rules file wi
 An independent audit of v1.0.3 (29 November 2026) found several problems. Those still open are listed below; each one is a public issue and will be fixed through the project's dossier process, with a regression test.
 
 - `pbeta` returns `NaN` for very large shape parameters, a, b ≳ 1e154 ([#2](https://github.com/carlosravello-png/exactcdf/issues/2)); from about 1e155 it can throw a plain `Error` instead of a `StatsError` ([#3](https://github.com/carlosravello-png/exactcdf/issues/3)).
-- `lgamma` overflows to `Infinity` slightly early, for a ≈ 2.556e305 – 2.560e305 ([#5](https://github.com/carlosravello-png/exactcdf/issues/5)).
 - `pbeta` slightly exceeds its 1e-13 tolerance for very small shape parameters, near the lower end of their domain (e.g. a, b ≈ 3e-307) ([#6](https://github.com/carlosravello-png/exactcdf/issues/6)).
 - `gamma` throws `StatsError` (`pendiente`) for 40 < a < 171.62437695630274 and returns `Infinity` beyond that and for 0 < a ≤ 5.56e-309; use `lgamma` for large arguments ([#7](https://github.com/carlosravello-png/exactcdf/issues/7)).
 - Node.js only, for now ([#12](https://github.com/carlosravello-png/exactcdf/issues/12)).
 
-None of the numerical bugs (#2, #3, #5, #6) affects arguments in the ranges covered by the reference rows, where all 31,307 checks pass. Subnormal arguments in `pbeta` and `pchisq` (#1, #4) are now outside the declared domain and throw a `StatsError`.
+None of the open numerical bugs (#2, #3, #6) affects arguments in the ranges covered by the reference rows, where all 31,307 checks pass. Subnormal arguments in `pbeta` and `pchisq` (#1, #4) are now outside the declared domain and throw a `StatsError`.
 
 ## Not yet implemented
 

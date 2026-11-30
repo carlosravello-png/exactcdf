@@ -71,7 +71,12 @@ export function _lgamma(a) {
     return _lgammaApD(a - n) + Math.log(prod);
   }
   // lgamma_delta, C14: (((a − ½)·ln a − a) + ½ ln 2π) + Δ(a), en ese orden; C13 para ½ ln 2π
-  return (((a - 0.5) * Math.log(a) - a) + 0.5 * Math.log(2 * Math.PI)) + _delta24(a);
+  const l = Math.log(a);
+  const t = (a - 0.5) * l;
+  if (t !== Infinity) return ((t - a) + 0.5 * Math.log(2 * Math.PI)) + _delta24(a); // C14, mismas operaciones y orden que antes
+  // #5 (especificación v2, firmada el 29/11/2026): (a − ½)·ln a desborda desde a = 2.556348163871691e305 aunque
+  // ln Γ(a) sea finito hasta a = 2.5599833278516383e305; misma expresión reagrupada, (a − ½)·ln a − a = a·(ln a − 1) − ½·ln a
+  return ((a * (l - 1) - 0.5 * l) + 0.5 * Math.log(2 * Math.PI)) + _delta24(a);
 }
 
 export function lgamma(a) {
