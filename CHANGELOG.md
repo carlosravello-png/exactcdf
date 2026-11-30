@@ -6,9 +6,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Zenodo DOIs: concept DOI 10.5281/zenodo.24474289 (all versions) and 10.5281/zenodo.24474290 (v1.0.3), with a DOI badge in the README and both DOIs in `CITATION.cff`.
+- `AI_USAGE.md`: a running log of every use of AI in the project (model, tool, scope, human check).
+- `CODE_OF_CONDUCT.md`.
+- README: a statement of need, and a "Known limitations" section with links to the public issues (#1–#7, #12).
+
+### Changed
+
+- README: the "never returns `NaN`" claim is qualified (#1, #2); the accuracy table now includes `gamma1pm1` and says the worst cases are measured on the reference rows; the four `StatsError` reasons are documented, including when `indeterminado` occurs and that `±Infinity` and non-boolean `lowerTail` are rejected (#11); the `gamma` row states its implemented range (#7).
 
 ## [1.0.3] - 2026-11-23
+
+### Added
+
+- Zenodo DOIs, added to the repository after the release: concept DOI 10.5281/zenodo.24474289 (all versions) and 10.5281/zenodo.24474290 (this version), with a DOI badge in the README and both DOIs in `CITATION.cff`. Also archived in Software Heritage.
 
 ### Changed
 

@@ -1,0 +1,36 @@
+# AI usage log
+
+This file records every use of generative AI in `exactcdf`: which model and tool, for what, and how a human checked the result. It is kept up to date with each change and will be the basis of the AI usage disclosure in the paper, following the [JOSS AI policy](https://joss.theoj.org/about#ai-policy).
+
+**Standing statement.** The author, Carlos Eduardo Ravello Joo, directed the project and made every design and scope decision. All AI-assisted outputs below were reviewed, edited where needed and validated by him, and the numerical ones were validated against arbitrary-precision references (R 4.6.1 and mpmath, not produced by AI) through the frozen test harness, before being accepted. Model versions marked *to be confirmed* will be completed from the tools' own records; they are not filled in from memory.
+
+## Development (October 2026)
+
+| date | what | model / tool | human check |
+|---|---|---|---|
+| 2026-10-13 | Reference-generation scripts (`tests/gen/`) | Claude, via Cowork. Version *to be confirmed* | Carlos ran the canonical generation; values computed by R 4.6.1 and mpmath 1.3.0 |
+| 2026-10-21 – 25 | Harness, `reglas.json`, `tolerancias.json` | Claude Opus and Sonnet families, via Claude Code. Versions *to be confirmed* | Audited in separate sessions: Sonnet ×2 and Opus (commit `86744ef`); signed by the author |
+| 2026-10-29 | Implementation of `stats/src` (8 public functions + `gamma1pm1`) | Claude, via Claude Code. Version *to be confirmed* | All 9 functions pass the frozen harness; development reports in `stats/informes/`; signed by the author |
+| Oct–Nov 2026 | Written work orders and audits of several stages | Fable, a Claude model used in separate audit sessions (not a human contributor). Version *to be confirmed* | Findings arbitrated by the author |
+
+## Packaging and documentation (November 2026)
+
+| date | what | model / tool | human check |
+|---|---|---|---|
+| 2026-11-16 | v1.0.0 packaging: `index.js`, `package.json`, `test.mjs`, CI, README, CONTRIBUTING, CHANGELOG | Claude, via Cowork. Version *to be confirmed* | Audited by Fable (Claude, separate session); `npm test` on Node 18/20/22; reviewed and committed by the author |
+| 2026-11-16 – 23 | v1.0.1 – v1.0.3: author line, `CITATION.cff`, README edits, Zenodo texts | Claude, via Cowork. Version *to be confirmed* | Each published package was checked byte for byte against the prepared one; reviewed and committed by the author |
+
+## Independent audit of v1.0.3 (2026-11-29)
+
+| time (UTC−5) | what | model / tool | human check |
+|---|---|---|---|
+| 19:34 – 20:00 | Baseline audit (random testing against mpmath) | **Claude Opus 5.5**, via Cowork | Report read by the author; used later as the baseline to compare with the independent audit |
+| 20:26 – 20:30 | Introductory reading of the project (website, profile, README); no audit work | Gemini 4 Hydrogen Medium, via Google Antigravity (according to the Antigravity log) | — (reading only) |
+| 20:31 – 20:55 | Independent read-only audit, plus a simulated JOSS review | **Gemini 4 Neon High**, via Google Antigravity | The author approved every command; `git status` clean afterwards |
+| after 20:55 | Cross-check of every critical finding on a second machine | **Claude Opus 5.5**, via Cowork | Results reported to the author, who decided what to publish |
+| ~21:17 | Text of issues #1–#14, created on GitHub at the author's request | **Claude Opus 5.5**, via Cowork | The author reviewed every text before they were created |
+| from 21:20 | This documentation change (README, CHANGELOG, this file, CODE_OF_CONDUCT) | **Claude Opus 5.5**, via Cowork | Reviewed by Gemini 4 Neon High, whose corrections were applied; reviewed and merged by the author |
+
+## Rule for conversations with JOSS
+
+AI is not used to write replies to JOSS editors or reviewers, except for translation, as the JOSS policy requires.
