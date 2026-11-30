@@ -8,7 +8,11 @@ Statistical distribution functions and the special functions behind them, in dou
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24474289.svg)](https://doi.org/10.5281/zenodo.24474289)
 
-`exactcdf` computes cumulative distribution functions — the normal, gamma, chi-squared and beta CDFs — and the special functions they rest on (error and gamma functions). Every result is checked row by row against arbitrary-precision references (mpmath, 70 digits) under per-region tolerances fixed before the code was written. The library has **no dependencies** and **never returns `NaN`**: invalid input throws a structured error.
+`exactcdf` computes cumulative distribution functions — the normal, gamma, chi-squared and beta CDFs — and the special functions they rest on (error and gamma functions). Every result is checked row by row against arbitrary-precision references (mpmath, 70 digits) under per-region tolerances fixed before the code was written. The library has **no dependencies**, and invalid input throws a structured error instead of returning `NaN`. Known exceptions at the extremes of the domain are listed under [Known limitations](#known-limitations) and tracked in public issues.
+
+## Statement of need
+
+Statistical software increasingly runs in JavaScript: web-based research tools, scoring and reporting tools for psychological instruments, dashboards and teaching material. In these settings a researcher usually cannot see how a p-value or a percentile was computed, nor how far it may be from the true value. `exactcdf` is built so that this can be checked rather than trusted. For each function and each region of its domain it publishes the tolerance it must meet, fixed before the code was written; the frozen test harness and the arbitrary-precision reference values; and the worst error actually measured. Invalid input raises a structured error instead of a silent `NaN`. It is aimed at researchers and developers who need distribution functions in JavaScript with a stated, reproducible accuracy. A comparison with other JavaScript libraries is planned ([#14](https://github.com/carlosravello-png/exactcdf/issues/14)); until it exists, this README makes no comparative claims.
 
 ## Installation
 
@@ -26,12 +30,12 @@ Requires Node.js 18 or later. ES module only (`"type": "module"`), no build step
 | `erfc`   | `erfc(x)`                | complementary error function |
 | `pnorm`  | `pnorm(z, lowerTail?)`   | standard normal CDF, Φ(z) |
 | `lgamma` | `lgamma(a)`              | log-gamma, ln Γ(a) |
-| `gamma`  | `gamma(a)`               | gamma function, Γ(a) |
+| `gamma`  | `gamma(a)`               | gamma function, Γ(a), for 0 < a ≤ 40 (see [Known limitations](#known-limitations)) |
 | `pgamma` | `pgamma(x, a, lowerTail?)`  | regularized lower incomplete gamma, P(a, x) |
 | `pchisq` | `pchisq(x, nu, lowerTail?)` | chi-squared CDF with `nu` degrees of freedom |
 | `pbeta`  | `pbeta(x, a, b, lowerTail?)` | regularized incomplete beta, Iₓ(a, b) |
 
-`lowerTail` defaults to `true`; pass `false` for the upper tail.
+`lowerTail` defaults to `true`; pass `false` for the upper tail. It must be a boolean: any other value throws a `StatsError` with `motivo: "tipo"`.
 
 ## Usage
 
@@ -46,7 +50,7 @@ pbeta(0.3, 2, 5);    // 0.579825
 
 ## Error handling
 
-Public functions never return `NaN`. An out-of-domain or wrong-type argument throws a `StatsError`, which extends `RangeError` and carries structured fields — `funcion`, `motivo` (`dominio`, `tipo`, `indeterminado`, `pendiente`), `argumento`, `valor`, `dominio` and `region` — so a caller can build its own message in any language.
+Public functions are designed never to return `NaN` (exceptions: [Known limitations](#known-limitations)). An out-of-domain or wrong-type argument throws a `StatsError`, which extends `RangeError` and carries structured fields — `funcion`, `motivo` (`dominio`, `tipo`, `indeterminado`, `pendiente`), `argumento`, `valor`, `dominio` and `region` — so a caller can build its own message in any language.
 
 ```js
 import { gamma, StatsError } from "exactcdf";
@@ -62,6 +66,13 @@ try {
 }
 ```
 
+The four reasons (`motivo`):
+
+- `dominio`: the argument is outside the declared domain. Arguments must be finite, so `±Infinity` and `NaN` are rejected; R, for example, returns 0 or 1 for `pnorm(±Inf)`.
+- `tipo`: wrong type (e.g. a string, a `BigInt`, or a non-boolean `lowerTail`).
+- `indeterminado`: the value cannot be resolved in double precision. This happens in `pgamma` and `pchisq` for very large shape parameters with `x` close to `a` (roughly `a ≳ 2.7e29`; DiDonato & Morris 1986, condition (20)).
+- `pendiente`: the function is not implemented for that argument yet (`gamma` for 40 < a < 171.624…).
+
 ## Accuracy and testing
 
 Each function is split into regions that follow the algorithm's own branches, and each region has a tolerance recorded in [`stats/harness/tolerancias.json`](stats/harness/tolerancias.json), committed before the implementation (see the git history):
@@ -70,7 +81,7 @@ Each function is split into regions that follow the algorithm's own branches, an
 - the hardest tail regions — `pgamma`/`pchisq` in the Temme and far-tail branches, `pbeta` in the continued-fraction and asymptotic branches — use ulp tolerances (788 to 3,864 ulps) set provisionally at twice the 99th-percentile error of R on the same rows. These are marked provisional in the tolerance file and will be fixed in a later release;
 - exact values and subnormal results follow fixed rules (exact, or within 2 ulps of a subnormal).
 
-The current release passes all 31,307 reference rows across the nine harnessed functions (the eight public ones plus the internal helper `gamma1pm1`), with no failures. Worst measured error per function:
+The current release passes all 31,307 reference rows across the nine harnessed functions (the eight public ones plus the internal helper `gamma1pm1`), with no failures. Worst error measured **on the reference rows**:
 
 | function | rows | worst case (ulps) | region |
 |---|---:|---:|---|
@@ -82,6 +93,9 @@ The current release passes all 31,307 reference rows across the nine harnessed f
 | `pgamma` | 7,902 | 917 | `pgamma_temme` (74% of its tolerance) |
 | `pchisq` | 2,170 | 917 | `pgamma_temme` (74% of its tolerance) |
 | `pbeta`  | 8,266 | 121 | `pbeta_bfrac20` |
+| `gamma1pm1` (internal) | 516 | 20 | `gamma1pm1_c` |
+
+These figures hold for the reference rows, which cover only part of each domain (e.g. shape parameters in [1e-3, 1e5] for `pgamma` and `pbeta`). Off those rows the error can be larger: an independent audit measured 963 ulps for `pgamma(12.5, 20)`, still within its provisional tolerance. It also found the failures listed under [Known limitations](#known-limitations). Extending the tests to the whole domain is tracked in [#10](https://github.com/carlosravello-png/exactcdf/issues/10).
 
 Run the full check — the same command the CI runs on Node 18, 20 and 22:
 
@@ -102,13 +116,26 @@ The reference fixtures live in [`tests/fixtures/`](tests/fixtures/), their gener
 
 Tested on Node.js 18, 20 and 22. As shipped, the package reads its rules file with `node:fs`, so it runs on Node.js only; a browser build is not part of this release.
 
+## Known limitations
+
+An independent audit of v1.0.3 (29 November 2026) found the following. Each one is a public issue and will be fixed through the project's dossier process, with a regression test.
+
+- `pbeta` can return `NaN`, or a wrong value, when `x` is subnormal ([#1](https://github.com/carlosravello-png/exactcdf/issues/1)), and `NaN` for very large shape parameters, a, b ≳ 1e154 ([#2](https://github.com/carlosravello-png/exactcdf/issues/2)). Near 1e156 it can throw a plain `Error` instead of a `StatsError` ([#3](https://github.com/carlosravello-png/exactcdf/issues/3)).
+- `pchisq` loses accuracy, or returns 0, when `x` or `nu` is subnormal ([#4](https://github.com/carlosravello-png/exactcdf/issues/4)).
+- `lgamma` overflows to `Infinity` slightly early, for a ≈ 2.556e305 – 2.560e305 ([#5](https://github.com/carlosravello-png/exactcdf/issues/5)).
+- `pbeta` exceeds its 1e-13 tolerance for subnormal shape parameters ([#6](https://github.com/carlosravello-png/exactcdf/issues/6)).
+- `gamma` throws `StatsError` (`pendiente`) for 40 < a < 171.62437695630274 and returns `Infinity` beyond that and for 0 < a ≤ 5.56e-309; use `lgamma` for large arguments ([#7](https://github.com/carlosravello-png/exactcdf/issues/7)).
+- Node.js only, for now ([#12](https://github.com/carlosravello-png/exactcdf/issues/12)).
+
+None of these affects arguments in the ranges covered by the reference rows, where all 31,307 checks pass.
+
 ## Not yet implemented
 
-The inverse functions (`qnorm`, `qgamma`, `qchisq`, `qt`) and `pt` have reference fixtures in `tests/fixtures/` but no implementation yet. This release ships the forward CDFs and special functions listed above. See [CHANGELOG.md](CHANGELOG.md).
+The inverse functions (`qnorm`, `qgamma`, `qchisq`, `qt`) and `pt` have reference fixtures in `tests/fixtures/` but no implementation yet ([#13](https://github.com/carlosravello-png/exactcdf/issues/13)). This release ships the forward CDFs and special functions listed above. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Development and provenance
 
-The code in `stats/src`, the test harness (`stats/harness`) and the reference-generation scripts (`tests/gen`) were written by Anthropic AI models (Claude Opus and Sonnet families, via Claude Code and Cowork, October–November 2026) from a written specification derived from the primary literature (Cody 1969; DiDonato & Morris 1986, 1992) and approved by the author. The reference values were not produced by AI: they were computed with R 4.6.1 and mpmath 1.3.0 (70 digits). The author directed the project, made every design and scope decision, arbitrated the numerical ambiguities the texts leave open, and signed off each release. The tolerances were fixed and frozen before the code was written, and each piece was audited in AI sessions other than the one that produced it. Development reports accompany the code in `stats/informes`.
+The code in `stats/src`, the test harness (`stats/harness`) and the reference-generation scripts (`tests/gen`) were written by Anthropic AI models (Claude Opus and Sonnet families, via Claude Code and Cowork, October–November 2026) from a written specification derived from the primary literature (Cody 1969; DiDonato & Morris 1986, 1992) and approved by the author. The reference values were not produced by AI: they were computed with R 4.6.1 and mpmath 1.3.0 (70 digits). The author directed the project, made every design and scope decision, arbitrated the numerical ambiguities the texts leave open, and signed off each release. The tolerances were fixed and frozen before the code was written, and each piece was audited in AI sessions other than the one that produced it. Development reports accompany the code in `stats/informes`. Every use of AI in the project (code, documentation, audits), with the model, the tool and how it was checked, is logged in [AI_USAGE.md](AI_USAGE.md).
 
 ## Contributing
 
