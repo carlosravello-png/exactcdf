@@ -147,16 +147,21 @@
     },
     "pchisq": {
       "x": {
-        "min": 0,
+        "min": 4.450147717014403e-308,
+        "min_hex": "0x1.0000000000000p-1021",
         "max": null,
         "incluye_min": true,
-        "incluye_max": false
+        "incluye_max": false,
+        "admite_cero": true,
+        "origen": "#1/#4, especificacion v2 firmada por Carlos el 29/11/2026: sin subnormales; x/2 debe ser normal, asi que x >= 2^-1021 (x = 0 sigue admitido)"
       },
       "nu": {
-        "min": 1e-323,
+        "min": 4.450147717014403e-308,
+        "min_hex": "0x1.0000000000000p-1021",
         "max": null,
         "incluye_min": true,
-        "incluye_max": false
+        "incluye_max": false,
+        "origen": "#1/#4, especificacion v2 firmada por Carlos el 29/11/2026: sin subnormales; nu/2 debe ser normal, asi que nu >= 2^-1021"
       }
     },
     "qgamma": {
@@ -189,22 +194,29 @@
     },
     "pbeta": {
       "x": {
-        "min": 0,
+        "min": 2.2250738585072014e-308,
+        "min_hex": "0x1.0000000000000p-1022",
         "max": 1,
         "incluye_min": true,
-        "incluye_max": true
+        "incluye_max": true,
+        "admite_cero": true,
+        "origen": "#1/#4, especificacion v2 firmada por Carlos el 29/11/2026: sin subnormales (x = 0 sigue admitido)"
       },
       "a": {
-        "min": 0,
+        "min": 2.2250738585072014e-308,
+        "min_hex": "0x1.0000000000000p-1022",
         "max": null,
-        "incluye_min": false,
-        "incluye_max": false
+        "incluye_min": true,
+        "incluye_max": false,
+        "origen": "#1/#4, especificacion v2 firmada por Carlos el 29/11/2026: sin subnormales"
       },
       "b": {
-        "min": 0,
+        "min": 2.2250738585072014e-308,
+        "min_hex": "0x1.0000000000000p-1022",
         "max": null,
-        "incluye_min": false,
-        "incluye_max": false
+        "incluye_min": true,
+        "incluye_max": false,
+        "origen": "#1/#4, especificacion v2 firmada por Carlos el 29/11/2026: sin subnormales"
       }
     },
     "pt": {

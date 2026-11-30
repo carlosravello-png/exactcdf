@@ -35,6 +35,24 @@ Requires Node.js 18 or later. ES module only (`"type": "module"`), no build step
 | `pchisq` | `pchisq(x, nu, lowerTail?)` | chi-squared CDF with `nu` degrees of freedom |
 | `pbeta`  | `pbeta(x, a, b, lowerTail?)` | regularized incomplete beta, Iₓ(a, b) |
 
+### Domains
+
+Each argument must be a finite number inside its declared domain ([`stats/harness/reglas.json`](stats/harness/reglas.json)); outside it, the function throws a `StatsError` (`motivo: "dominio"`). The domain is where the stated tolerance is guaranteed.
+
+| function | argument | domain |
+|---|---|---|
+| `erf`, `erfc` | `x` | any finite number |
+| `pnorm` | `z` | any finite number |
+| `lgamma`, `gamma` | `a` | a > 0 (`gamma`: see [Known limitations](#known-limitations)) |
+| `pgamma` | `x` | x ≥ 0 |
+| `pgamma` | `a` | a > 0 |
+| `pchisq` | `x` | x = 0 or x ≥ 2⁻¹⁰²¹ (≈ 4.4501e-308) |
+| `pchisq` | `nu` | nu ≥ 2⁻¹⁰²¹ |
+| `pbeta` | `x` | x = 0 or 2⁻¹⁰²² ≤ x ≤ 1, with 2⁻¹⁰²² ≈ 2.2251e-308 |
+| `pbeta` | `a`, `b` | ≥ 2⁻¹⁰²² |
+
+`pbeta` excludes subnormal arguments. `pchisq` excludes them too, and also the first binade of normal numbers, [2⁻¹⁰²², 2⁻¹⁰²¹), because it computes `x/2` and `nu/2`, which must stay normal ([#1](https://github.com/carlosravello-png/exactcdf/issues/1), [#4](https://github.com/carlosravello-png/exactcdf/issues/4)). `pgamma` accepts subnormal arguments.
+
 `lowerTail` defaults to `true`; pass `false` for the upper tail. It must be a boolean: any other value throws a `StatsError` with `motivo: "tipo"`.
 
 ## Usage
@@ -103,7 +121,9 @@ Run the full check — the same command the CI runs on Node 18, 20 and 22:
 npm test
 ```
 
-or one function at a time, with its per-region report:
+`npm test` also runs the regression tests in [`tests/regression/`](tests/regression/), one per fixed issue.
+
+Or run one function at a time, with its per-region report:
 
 ```sh
 node stats/harness/run.js --funcion pgamma
@@ -118,16 +138,15 @@ Tested on Node.js 18, 20 and 22. As shipped, the package reads its rules file wi
 
 ## Known limitations
 
-An independent audit of v1.0.3 (29 November 2026) found the following. Each one is a public issue and will be fixed through the project's dossier process, with a regression test.
+An independent audit of v1.0.3 (29 November 2026) found several problems. Those still open are listed below; each one is a public issue and will be fixed through the project's dossier process, with a regression test.
 
-- `pbeta` can return `NaN`, or a wrong value, when `x` is subnormal ([#1](https://github.com/carlosravello-png/exactcdf/issues/1)), and `NaN` for very large shape parameters, a, b ≳ 1e154 ([#2](https://github.com/carlosravello-png/exactcdf/issues/2)). Near 1e156 it can throw a plain `Error` instead of a `StatsError` ([#3](https://github.com/carlosravello-png/exactcdf/issues/3)).
-- `pchisq` loses accuracy, or returns 0, when `x` or `nu` is subnormal ([#4](https://github.com/carlosravello-png/exactcdf/issues/4)).
+- `pbeta` returns `NaN` for very large shape parameters, a, b ≳ 1e154 ([#2](https://github.com/carlosravello-png/exactcdf/issues/2)); from about 1e155 it can throw a plain `Error` instead of a `StatsError` ([#3](https://github.com/carlosravello-png/exactcdf/issues/3)).
 - `lgamma` overflows to `Infinity` slightly early, for a ≈ 2.556e305 – 2.560e305 ([#5](https://github.com/carlosravello-png/exactcdf/issues/5)).
-- `pbeta` exceeds its 1e-13 tolerance for subnormal shape parameters ([#6](https://github.com/carlosravello-png/exactcdf/issues/6)).
+- `pbeta` slightly exceeds its 1e-13 tolerance for very small shape parameters, near the lower end of their domain (e.g. a, b ≈ 3e-307) ([#6](https://github.com/carlosravello-png/exactcdf/issues/6)).
 - `gamma` throws `StatsError` (`pendiente`) for 40 < a < 171.62437695630274 and returns `Infinity` beyond that and for 0 < a ≤ 5.56e-309; use `lgamma` for large arguments ([#7](https://github.com/carlosravello-png/exactcdf/issues/7)).
 - Node.js only, for now ([#12](https://github.com/carlosravello-png/exactcdf/issues/12)).
 
-None of these affects arguments in the ranges covered by the reference rows, where all 31,307 checks pass.
+None of the numerical bugs (#2, #3, #5, #6) affects arguments in the ranges covered by the reference rows, where all 31,307 checks pass. Subnormal arguments in `pbeta` and `pchisq` (#1, #4) are now outside the declared domain and throw a `StatsError`.
 
 ## Not yet implemented
 

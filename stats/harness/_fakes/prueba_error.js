@@ -74,8 +74,23 @@ rechaza("qnorm", "p", 1, "dominio");
 acepta("qnorm", "p", 0.5);
 // nu minimo
 console.log("  2**-1073 === parametro_min.valor de reglas.json:", marca(2 ** -1073 === reglas.constantes.parametro_min.valor));
-acepta("pchisq", "nu", 2 ** -1073);
+// #1/#4 (especificacion v2, 29/11/2026): nu >= 2^-1021; x en {0} U [2^-1021, inf); pbeta sin subnormales
+acepta("pchisq", "nu", 2 ** -1021);
+rechaza("pchisq", "nu", 2 ** -1022, "dominio");
 rechaza("pchisq", "nu", 2 ** -1074, "dominio");
+acepta("pchisq", "x", 0);
+acepta("pchisq", "x", -0);
+acepta("pchisq", "x", 2 ** -1021);
+rechaza("pchisq", "x", 2 ** -1022, "dominio");
+rechaza("pchisq", "x", 5e-324, "dominio");
+acepta("pbeta", "x", 0);
+acepta("pbeta", "x", -0);
+acepta("pbeta", "x", 2 ** -1022);
+rechaza("pbeta", "x", 2 ** -1023, "dominio");
+rechaza("pbeta", "x", 5e-324, "dominio");
+acepta("pbeta", "a", 2 ** -1022);
+rechaza("pbeta", "a", 2 ** -1023, "dominio");
+rechaza("pbeta", "b", 5e-324, "dominio");
 acepta("pt", "n", 2 ** -1073);
 rechaza("pt", "n", 2 ** -1074, "dominio");
 // dominio explicito
