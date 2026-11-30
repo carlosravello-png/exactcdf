@@ -96,5 +96,6 @@ for (let i = 0; i < 3000; i++) {
   }
 }
 
-if (fails) { console.log(`ROJO: regression #1/#4, ${fails} failure(s)`); process.exit(1); }
-console.log(`VERDE: regression #1/#4 (${rejected.length} rejections, 4 zero checks, ${near.length} boundary values, ${n} sampled calls)`);
+// process.exitCode instead of process.exit(1), so that no output is lost when stdout is a pipe
+if (fails) { console.log(`ROJO: regression #1/#4, ${fails} failure(s)`); process.exitCode = 1; }
+else console.log(`VERDE: regression #1/#4 (${rejected.length} rejections, 4 zero checks, ${near.length} boundary values, ${n} sampled calls)`);
