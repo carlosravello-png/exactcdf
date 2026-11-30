@@ -353,7 +353,9 @@ function basym(a, b, par) {
   const q = b / (a + b);
   const lam = lamDD(a, b, par);
   const [zh, zl] = z2DD(a, b, par, lam); // D6b.7: z² = (zh, zl)
-  const z = Math.sqrt(zh);
+  // #19: el árbol decide el intercambio con «x > p» en double (B29); si x está a un ulp de p, λ puede salir
+  // negativo (x al otro lado de la media verdadera). Entonces z = −√(z²): BASYM evalúa erfc(−|z|), no erfc(+|z|).
+  const z = (lam[0] < 0 || (lam[0] === 0 && lam[1] < 0)) ? -Math.sqrt(zh) : Math.sqrt(zh);
   const [th, tl] = two_sum(zh, bcorr(a, b)); // ln U = −BCORR (11.20)
   const prefactor = (2 / Math.sqrt(Math.PI)) * (Math.exp(-th) * (1 - (tl + zl)));
   // aₙ, n = 0 … N − 1

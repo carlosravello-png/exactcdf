@@ -143,12 +143,11 @@ Tested on Node.js 18, 20 and 22. As shipped, the package reads its rules file wi
 Independent audits of v1.0.3 (29–30 November 2026) found several problems. Those still open are listed below; each one is a public issue and will be fixed through the project's dossier process, with a regression test.
 
 - `pbeta` can return `NaN` for large shape parameters: from a ≈ 8.4e8 in some regions (for example b just above 39 with x ≈ 0.018), and in several other branches at larger values ([#2](https://github.com/carlosravello-png/exactcdf/issues/2)); from about 1e155 it can also throw a plain `Error` instead of a `StatsError` ([#3](https://github.com/carlosravello-png/exactcdf/issues/3)).
-- `pbeta` can return a wrong value, without warning, when x lies within about one ulp of the mean a/(a+b) in the BASYM branch: for example 3,809 ulps (tolerance 3,088) with a ≈ 8.8e4, and a relative error of 4.7e-11 with a ≈ 1e7 ([#19](https://github.com/carlosravello-png/exactcdf/issues/19)).
 - `pbeta` slightly exceeds its 1e-13 tolerance for very small shape parameters, near the lower end of their domain (e.g. a, b ≈ 3e-307) ([#6](https://github.com/carlosravello-png/exactcdf/issues/6)).
 - `gamma` throws `StatsError` (`pendiente`) for 40 < a < 171.62437695630274 and returns `Infinity` beyond that and for 0 < a ≤ 5.56e-309; use `lgamma` for large arguments ([#7](https://github.com/carlosravello-png/exactcdf/issues/7)).
 - Node.js only, for now ([#12](https://github.com/carlosravello-png/exactcdf/issues/12)).
 
-All 31,307 reference rows pass. The open numerical bugs #2, #3 and #6 lie outside the parameter ranges of those rows; #19 does not: it occurs inside them, at points the rows do not sample. Subnormal arguments in `pbeta` and `pchisq` (#1, #4) are now outside the declared domain and throw a `StatsError`.
+All 31,307 reference rows pass. The open numerical bugs #2, #3 and #6 lie outside the parameter ranges of those rows. Subnormal arguments in `pbeta` and `pchisq` (#1, #4) are now outside the declared domain and throw a `StatsError`.
 
 ## Not yet implemented
 

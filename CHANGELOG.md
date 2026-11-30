@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- `tests/regression/`, run by `npm test`: `issue-1-4.mjs` covers #1 and #4, `issue-5.mjs` covers #5.
+- `tests/regression/`, run by `npm test`: `issue-1-4.mjs` covers #1 and #4, `issue-5.mjs` covers #5, `issue-19.mjs` covers #19.
 - `AI_USAGE.md`: a running log of every use of AI in the project (model, tool, scope, human check).
 - `CODE_OF_CONDUCT.md`.
 - README: a statement of need, and a "Known limitations" section with links to the public issues (#1–#7, #12).
@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - **`lgamma` no longer overflows to `Infinity` too early** (#5). For 2.556348163871691e305 ≤ a ≤ 2.5599833278516383e305 it used to return `Infinity` although ln Γ(a) is a finite double; it now returns it, with a worst measured error of 1.22 ulps. From a = 2.5599833278516387e305, where ln Γ(a) itself overflows, it returns `Infinity`. Below 2.556348163871691e305 every result is bit-for-bit unchanged. `pbeta`, `gamma` and `pgamma` are not affected.
+- **`pbeta` no longer returns a wrong value when x is within about one ulp of the mean a/(a+b) in the BASYM branch** (#19). There λ = a − (a+b)x can come out negative, and BASYM took the positive root for z. In a sweep of 3,360 such calls the worst error drops from 5.0e6 ulps (79 calls outside the region tolerance) to 15.2 ulps, and the lower tail no longer decreases as x steps across the mean. All 8,266 `pbeta` reference rows are bit-for-bit unchanged. The "Known limitations" entry added for it earlier in this release is removed.
 
 ## [1.0.3] - 2026-11-23
 
