@@ -136,7 +136,7 @@ The reference fixtures live in [`tests/fixtures/`](tests/fixtures/), their gener
 
 ## Platform
 
-Tested on Node.js 18, 20 and 22. As shipped, the package reads its rules file with `node:fs`, so it runs on Node.js only; a browser build is not part of this release.
+Tested on Node.js 18, 20 and 22 (CI on Ubuntu). Every change is also checked by the author on his own machine before it is committed (as of 30 November 2026: Windows 11 Pro 26H2, x64, Node.js v24.22.1). As shipped, the package reads its rules file with `node:fs`, so it runs on Node.js only; a browser build is not part of this release.
 
 ## Known limitations
 
@@ -155,7 +155,7 @@ The inverse functions (`qnorm`, `qgamma`, `qchisq`, `qt`) and `pt` have referenc
 
 ## Development and provenance
 
-The code in `stats/src`, the test harness (`stats/harness`) and the reference-generation scripts (`tests/gen`) were written by Anthropic AI models (Claude Opus and Sonnet families, via Claude Code and Cowork, October–November 2026) from a written specification derived from the primary literature (Cody 1969; DiDonato & Morris 1986, 1992) and approved by the author. The reference values were not produced by AI: they were computed with R 4.6.1 and mpmath 1.3.0 (70 digits). The author directed the project, made every design and scope decision, arbitrated the numerical ambiguities the texts leave open, and signed off each release. The tolerances were fixed and frozen before the code was written, and each piece was audited in AI sessions other than the one that produced it. Development reports accompany the code in `stats/informes`. Every use of AI in the project (code, documentation, audits), with the model, the tool and how it was checked, is logged in [AI_USAGE.md](AI_USAGE.md).
+The code in `stats/src`, the test harness (`stats/harness`) and the reference-generation scripts (`tests/gen`) were written by Anthropic AI models (Claude Opus and Sonnet families, via Claude Code and Cowork, October–November 2026) from a written specification derived from the primary literature (Cody 1969; DiDonato & Morris 1986, 1992) and approved by the author. The reference values were not produced by AI: they were computed with R 4.6.1 and mpmath 1.3.0 (70 digits). The author directed the project, made every design and scope decision, arbitrated the numerical ambiguities the texts leave open, and signed off each release. The tolerances were fixed and frozen before the code was written, and each piece was audited in AI sessions other than the one that produced it. The author also designed the verification method (independent blind reviews, sealed proposals, a reviewer from a different vendor) and, since the fixes after the audit of v1.0.3, personally re-runs every check on his own machine before a change is committed ([CONTRIBUTING.md](CONTRIBUTING.md#how-changes-are-verified)). Development reports accompany the code in `stats/informes`. Every use of AI in the project (code, documentation, audits), with the model, the tool and how it was checked, is logged in [AI_USAGE.md](AI_USAGE.md).
 
 ## Contributing
 
